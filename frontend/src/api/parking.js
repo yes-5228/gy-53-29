@@ -3,6 +3,9 @@ import { http } from "./http";
 export const parkingApi = {
   getSpaces: () => http.get("/spaces"),
   updateSpace: (id, payload) => http.patch(`/spaces/${id}`, payload),
+  getSpaceByCode: (code) => http.get(`/spaces/code/${code}`),
+  getSpaceQrcode: (id) => http.get(`/spaces/${id}/qrcode-base64`),
+  getQrcodesBatch: () => http.get("/spaces/qrcodes-batch"),
   getCards: () => http.get("/monthly-cards"),
   createCard: (payload) => http.post("/monthly-cards", payload),
   updateCard: (id, payload) => http.patch(`/monthly-cards/${id}`, payload),

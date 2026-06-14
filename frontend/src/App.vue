@@ -1,10 +1,11 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onMounted, ref, onBeforeUnmount } from "vue";
 import { BadgeDollarSign, Car, FileText, IdCard } from "lucide-vue-next";
 import InvoicePage from "./pages/InvoicePage.vue";
 import MonthlyCardPage from "./pages/MonthlyCardPage.vue";
 import ParkingBillingPage from "./pages/ParkingBillingPage.vue";
 import SpaceMonitorPage from "./pages/SpaceMonitorPage.vue";
+import SpaceScanPage from "./pages/SpaceScanPage.vue";
 
 const current = ref("spaces");
 const tabs = [
@@ -14,11 +15,42 @@ const tabs = [
   { key: "invoices", label: "电子发票", icon: FileText, component: InvoicePage },
 ];
 
+const scanSpaceCode = ref("");
+const isScanPage = computed(() => !!scanSpaceCode.value);
 const currentComponent = computed(() => tabs.find((tab) => tab.key === current.value).component);
+
+function parseHash() {
+  const hash = window.location.hash || "";
+  const match = hash.match(/^#\/space\/(.+)$/);
+  if (match) {
+    scanSpaceCode.value = decodeURIComponent(match[1]);
+  } else {
+    scanSpaceCode.value = "";
+  }
+}
+
+function exitScanPage() {
+  window.location.hash = "";
+  scanSpaceCode.value = "";
+}
+
+function onHashChange() {
+  parseHash();
+}
+
+onMounted(() => {
+  parseHash();
+  window.addEventListener("hashchange", onHashChange);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("hashchange", onHashChange);
+});
 </script>
 
 <template>
-  <main class="app-shell">
+  <SpaceScanPage v-if="isScanPage" :space-code="scanSpaceCode" :on-back="exitScanPage" />
+  <main v-else class="app-shell">
     <aside class="sidebar">
       <div>
         <h1>停车场收费系统</h1>
